@@ -500,7 +500,7 @@ services:
       # AI model settings page: where the key is stored (rw here only), which providers this install offers,
       # and whether the settings are locked.
       H2Z_AI_CONFIG_DIR: /var/lib/h2z-ai-config
-      H2Z_AI_PROVIDERS: ${AI_PROVIDERS:-anthropic,deepseek}
+      H2Z_AI_PROVIDERS: ${AI_PROVIDERS:-anthropic,deepseek,openrouter}
       H2Z_AI_CONFIG_LOCKED: ${AI_CONFIG_LOCKED:-0}
       H2Z_MODEL_BASE_URL: http://model-gateway:3200/v1
     volumes:
