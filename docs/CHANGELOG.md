@@ -4,6 +4,9 @@ Machines installed with `install.sh` look for new commits on `main` of this repo
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
 ## 2026-12-24
+- AI model page: the engine that runs the AI tasks can be chosen. OpenCode stays the default, so nothing changes until
+  somebody picks another one. New is pi, which uses less memory; it has no web search and does not run DeepSeek models.
+  Before going back to an older AI image, choose OpenCode again: older images do not know pi.
 - Switch readings: click a switch on the switch map to see its temperature, power supplies, fans, CPU, memory, PoE and port
   errors, read with the saved read-only SNMP account. Problems are marked in red, and values the switch does not offer are
   marked as not provided.
