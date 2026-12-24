@@ -4,6 +4,15 @@ Machines installed with `install.sh` look for new commits on `main` of this repo
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
 ## 2026-12-24
+- Switch readings: click a switch on the switch map to see its temperature, power supplies, fans, CPU, memory, PoE and port
+  errors, read with the saved read-only SNMP account. Problems are marked in red, and values the switch does not offer are
+  marked as not provided.
+- AI troubleshooting gets the same switch readings, so it no longer asks for a port number or an SNMP community. The
+  account itself is never given to the AI.
+- Offline AP port search: when the controller gives no MAC for an AP, it is looked up by the AP's last IP in ARP and DHCP
+  records, and ports found that way are listed only as possible. APs that are connecting are searched too, the result
+  shows what the controller returned for each AP, and switches with nothing connected except the uplink are named.
+- Topology discovery: a run that was not approved no longer marks the earlier results as unfinished.
 - Offline APs: a button on the wireless controller card searches the controller and the switches (view commands only) for
   the switch port of each offline AP, and lists confirmed and possible ports separately.
 - Alarm when an AP goes from online to offline for more than 5 minutes, with its last known switch port. It closes by
