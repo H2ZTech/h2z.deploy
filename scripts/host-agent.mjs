@@ -1274,7 +1274,9 @@ export function createAgent(opts = {}) {
           current: { version: '', commit: g.commit, branch: g.branch, committedAt: g.date },
           staged: null,
           state,
-          busy: !!upgradeJob || hostBusy(state) || !!upOp || !!gitOp,
+          // busy = an upgrade is running. Checking and downloading (gitOp) only read, online.state tells them; counted as busy they
+          // made the page show the steps of the previous, finished upgrade.
+          busy: !!upgradeJob || hostBusy(state) || !!upOp,
           online: await gitOnlineStatus(repo),
           canRollback: false,
         };

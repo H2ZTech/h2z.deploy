@@ -1300,7 +1300,8 @@ function gitBox({ behind = 3, fetchFails = false } = {}) {
     const child = new (require_events())();
     child.stderr = new (require_events())();
     calls.push('spawn ' + args.join(' '));
-    setImmediate(() => child.emit('close', 0));
+    const close = () => child.emit('close', 0);
+    if (world.hold) world.release = close; else setImmediate(close); // hold: the download goes on until the test releases it
     return child;
   };
   const agent = createAgent({ hostEtc: etc, host, spawnHost, upgradeDir: up, upgradeHostDir: up, tailscaleSocket: join(etc, 'none.sock') });
@@ -1351,6 +1352,24 @@ test('旁挂更新：下载 = 拉代码（--ff-only）+ docker compose pull，�
   assert.match(spawned[0], /git merge --ff-only/);
   assert.match(spawned[1], /docker compose pull/);
   assert.ok(!b.calls.some((c) => /docker compose up|systemd-run/.test(c)), '下载阶段不重启任何东西');
+});
+
+test('side-car update: checking and downloading are not "busy" (the page would show the steps of the last upgrade as the current one)', async () => {
+  const b = gitBox();
+  writeFileSync(join(b.up, 'state.json'), JSON.stringify({ job: 'git', source: 'online', phase: 'done', to: { version: 'aaa1111' }, finishedAt: '2026-11-10T10:00:00Z', updatedAt: '2026-11-10T10:00:00Z' }));
+  const checking = b.agent.onlineCheck({});
+  assert.equal((await b.agent.upgradeStatus()).busy, false);
+  await checking;
+  b.world.hold = true;
+  await b.agent.onlineFetch({});
+  await waitFor(() => b.world.release);
+  const st = await b.agent.upgradeStatus();
+  assert.equal(st.online.state, 'downloading');
+  assert.equal(st.busy, false);
+  await assert.rejects(b.agent.upgradeStart({ source: 'online' }), /还没下载好/, 'no upgrade can start in between');
+  await assert.rejects(b.agent.onlineCheck({}), /稍后再检查/, 'and no second check');
+  b.world.hold = false; b.world.release();
+  await waitFor(async () => (await b.agent.onlineStatus()).state === 'ready');
 });
 
 test('旁挂更新：升级 = 先写「备份数据库」状态，再 systemd-run 起宿主脚本 git-update.sh（带部署目录 / 属主 / 状态目录）；没下载好不让开始', async () => {
