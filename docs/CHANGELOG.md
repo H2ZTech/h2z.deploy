@@ -3,6 +3,10 @@
 Machines installed with `install.sh` look for new commits on `main` of this repo; an update then pulls the
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
+## 2026-12-24
+- Wireless controller: APs that are registered on the controller but offline now count on Overview, on the AP page, in
+  the device list and in the online rate, and carry the name they have on the controller.
+
 ## 2026-12-23
 - Switch SNMP: switches that already have SNMP on, but whose community string this system lost (for example after a
   reinstall), can be read again. The earlier string is read back if possible; otherwise a change request adds a new one,
