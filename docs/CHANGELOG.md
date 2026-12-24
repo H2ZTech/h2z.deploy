@@ -4,6 +4,12 @@ Machines installed with `install.sh` look for new commits on `main` of this repo
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
 ## 2026-12-24
+- Offline APs: a button on the wireless controller card searches the controller and the switches (view commands only) for
+  the switch port of each offline AP, and lists confirmed and possible ports separately.
+- Alarm when an AP goes from online to offline for more than 5 minutes, with its last known switch port. It closes by
+  itself when the AP is back. APs that are already offline do not raise it.
+- Switch map: long names no longer cover the device counts, a legend explains the port colors (link speed), and ports in
+  use by devices that are not in the device list are counted.
 - Wireless controller: APs that are registered on the controller but offline now count on Overview, on the AP page, in
   the device list and in the online rate, and carry the name they have on the controller.
 
