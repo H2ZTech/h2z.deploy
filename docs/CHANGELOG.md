@@ -4,6 +4,11 @@ Machines installed with `install.sh` look for new commits on `main` of this repo
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
 ## 2026-12-23
+- Switch SNMP: switches that already have SNMP on, but whose community string this system lost (for example after a
+  reinstall), can be read again. The earlier string is read back if possible; otherwise a change request adds a new one,
+  and still has to be approved and executed by a person.
+- Wireless controller: the AP list is read from the H3C controller (read only), so offline APs are shown.
+- Frontend: a page title with untranslated Chinese no longer freezes the English interface.
 - Frontend: a browser tab in the background releases its event streams, so approvals and other clicks no longer
   get stuck when several tabs of the same site are open.
 - AI: OpenRouter (Muse Ember 1.1) can be chosen on the AI model page; OpenCode 2.6.7.
