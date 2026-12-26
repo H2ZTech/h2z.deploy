@@ -3,6 +3,11 @@
 Machines installed with `install.sh` look for new commits on `main` of this repo; an update then pulls the
 current `:latest` images. When only an image changed, add a line here so those machines see the update.
 
+## 2026-12-25
+- Root cause alarms: when several access points or cameras drop because of one fault, one alarm names the fault (a switch,
+  a cabinet, or a batch that went offline together) and lists the affected devices, instead of one alarm per device.
+  A single offline device is reported as before. The check starts about two minutes after the update.
+
 ## 2026-12-24
 - AI model page: the engine that runs the AI tasks can be chosen. OpenCode stays the default, so nothing changes until
   somebody picks another one. New is pi, which uses less memory; it has no web search and does not run DeepSeek models.

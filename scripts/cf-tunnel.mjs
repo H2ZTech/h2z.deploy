@@ -26,7 +26,10 @@ import { join } from 'node:path';
 export const UNIT_NAME = 'h2z-os-cloudflared.service';
 export const UNIT_PATH = '/etc/systemd/system/' + UNIT_NAME;
 export const DEFAULT_BIN = '/usr/bin/cloudflared';
-export const DEFAULT_METRICS_PORT = 20241;
+// 20260 on purpose: a stock cloudflared (no --metrics) auto-picks the first free port in 20241-20245, so another cloudflared
+// on the box (e.g. the NAS vendor's own tunnel) must never be able to take our port. On 20241 it did (LA19, 2026-12-23): our
+// unit crash-looped with "address already in use" while that process answered /ready, which also faked a "connected" state.
+export const DEFAULT_METRICS_PORT = 20260;
 export const HOST_DIR = '/etc/h2z/cloudflared'; // 宿主上令牌目录（host-agent 容器里是 /host/etc/h2z/cloudflared）
 
 /** systemd 单元：令牌走 LoadCredential（%d = 凭据目录），--no-autoupdate 版本随镜像，指标只听回环 */
@@ -114,6 +117,9 @@ export function classifyLogs(text) {
   const tail = last.replace(/eyJ[A-Za-z0-9_\-+/=]{16,}/g, '***').slice(0, 200);
   if (/unauthorized|invalid tunnel|tunnel not found|failed to unmarshal|decode.*token|token.*(invalid|not valid)|no tunnel|authentication/i.test(t)) {
     return { code: 'E_TUNNEL_TOKEN', message: '隧道令牌无效，或这条隧道已被删除 / 令牌已被轮换：请到 Cloudflare 控制台重新复制令牌', detail: tail };
+  }
+  if (/address already in use/i.test(t)) {
+    return { code: 'E_TUNNEL_PORT', message: '连接器监听端口被本机上别的程序占用（常见：系统里另有一个 cloudflared 在跑）：在设备上执行 ss -ltnp 查占用者；不要停掉别人的隧道', detail: tail };
   }
   if (/no such host|i\/o timeout|connection refused|network is unreachable|unable to establish connection|context deadline exceeded|failed to dial|tls handshake|7844|argotunnel/i.test(t)) {
     return { code: 'E_TUNNEL_NETWORK', message: '设备连不上 Cloudflare：检查设备能否上网，现场防火墙要放行出站 7844 端口（TCP / UDP）到 *.argotunnel.com', detail: tail };

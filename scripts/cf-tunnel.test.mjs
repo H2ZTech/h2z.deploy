@@ -63,9 +63,9 @@ test('systemctl show 解析：不存在 = null；在跑 / 重启中 / 失败各�
 });
 
 test('服务单元：令牌走 LoadCredential，不在命令行 / 单元里；随机用户、收紧权限、有令牌才启动', () => {
-  const u = renderUnit({ bin: '/usr/bin/cloudflared', metricsPort: 20241, hostDir: '/etc/h2z/cloudflared' });
+  const u = renderUnit({ bin: '/usr/bin/cloudflared', metricsPort: 20260, hostDir: '/etc/h2z/cloudflared' });
   assert.match(u, /LoadCredential=token:\/etc\/h2z\/cloudflared\/token/);
-  assert.match(u, /ExecStart=\/usr\/bin\/cloudflared --no-autoupdate tunnel --metrics 127\.0\.0\.1:20241 run --token-file %d\/token/);
+  assert.match(u, /ExecStart=\/usr\/bin\/cloudflared --no-autoupdate tunnel --metrics 127\.0\.0\.1:20260 run --token-file %d\/token/);
   assert.match(u, /ConditionPathExists=\/etc\/h2z\/cloudflared\/token/);
   assert.match(u, /DynamicUser=yes/);
   assert.match(u, /NoNewPrivileges=yes/);
@@ -373,4 +373,13 @@ test('2026-11-23 field test: the Windows command copied from Cloudflare is accep
   const r = classifyLogs(logs);
   assert.match(r.detail, /address already in use/);
   assert.doesNotMatch(r.detail, /Failed with result/);
+});
+
+test('2026-12-23 LA19: a foreign cloudflared holding the metrics port is reported as E_TUNNEL_PORT, and our default port is outside cloudflared\'s 20241-20245 auto range', async () => {
+  const { classifyLogs, DEFAULT_METRICS_PORT } = await import('./cf-tunnel.mjs');
+  const line = 'Dec 24 10:02:01 LA19 cloudflared[1136241]: Error opening metrics server listener: failed to bind to address (127.0.0.1:20241): listen tcp 127.0.0.1:20241: bind: address already in use';
+  const r = classifyLogs(line + "\nh2z-os-cloudflared.service: Failed with result 'exit-code'.");
+  assert.equal(r.code, 'E_TUNNEL_PORT');
+  assert.match(r.detail, /address already in use/);
+  assert.ok(DEFAULT_METRICS_PORT < 20241 || DEFAULT_METRICS_PORT > 20245);
 });
